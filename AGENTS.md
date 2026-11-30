@@ -29,12 +29,12 @@
 - 결과 공유 카드·홍보 촬영 모드(HUD 숨김)·스토어 리뷰 요청은 **v1에 넣습니다.**
 - 기획이 바뀌면 마케팅·스토어 문서도 **같은 커밋에서** 고칩니다(쓸어킬에서 옛 기획 문구가 영상에 들어간 교훈).
 
-## 역할별 담당 (에이전트 팀)
-역할 정의는 개인 저장소 `aske0115/agent-team`(설치: `python3 install.py` → `~/.claude/agents/`). 메인 세션이 PD로서 나눠 맡긴다. 각 역할은 **아래 자기 담당 파일만** 고친다.
+## 역할별 담당 (영역별 스킬)
+> **2026-11-30부터 에이전트는 메인 세션 하나**: 역할별 서브에이전트 없이, 메인 세션이 이 표의 영역별 스킬(`game-planner`·`game-balance`·`game-design`·`game-ads`·`game-release`·`game-marketing`·`game-qa`, 설치: 개인 저장소 `aske0115/agent-team`의 `python3 install.py`)을 꺼내 쓰며 직접 고친다. 표는 **영역별 담당 파일·확인 방법**이고, 커밋 전에는 `game-qa`로 스스로 검수한다.
 
 > **화풍 주의(디자인 담당)**: 역할 정의에 "코드로 그린 네온 스타일"이라고 적혀 있어도 그건 쓸어킬 기준입니다. 망치섬은 **Kenney CC0 로우폴리 디오라마**(밝은 하늘·잔디·틸트시프트, 결정 033)이고 네온·빛 번짐을 섞지 않습니다. 새 모델은 CC0만, 받은 곳·라이선스는 `docs/ASSETS.md`에.
 
-역할에게는 브라우저 도구가 없으므로 게임 안 확인은 **`scripts/demo.mjs`**(Playwright + 이 맥의 Chrome, 창 없이 실행)로 한다. 개발 서버를 먼저 띄운다: `npm run dev &` (포트 5317), 끝나면 끈다.
+창 없이 게임 안을 확인할 때는 **`scripts/demo.mjs`**(Playwright + 이 맥의 Chrome, 창 없이 실행)로 한다. 개발 서버를 먼저 띄운다: `npm run dev &` (포트 5317), 끝나면 끈다.
 `npm exec --yes --package=playwright@1.65.0 -- node scripts/demo.mjs --eval "<__demo 식>" [--shot 파일.png] [--size 375x812] [--meta '{"cleared":60,"coins":5000}']`
 - 실행마다 임시 프로필이라 늘 새 사용자로 시작한다. 해금된 장·코인 있는 상점을 보려면 `--meta`로 진행 상태를 넣는다.
 - `--eval`은 세미콜론으로 문장을 나누므로 문자열 안에 `;`를 쓰지 않는다. 창 없는 Chrome의 `bench`·`stats` 수치는 실기기 성능이 아니다.
@@ -48,6 +48,6 @@
 | 배포 `release` | `ios/`, `android/`(아이콘·스플래시 제외), `capacitor.config.ts`, `package.json` 스크립트, 출시 문서 | `npm run native:release` → 빌드 → `npm run native`로 되돌린 뒤 실제 광고 단위 0개 확인. iOS·안드로이드 둘 다 동기화 |
 | 검수 `qa` | 고치지 않음(보고만) | `npm test`, `npx tsc --noEmit`, 성능은 `demo.mjs --eval "__demo.bench()"`·`"__demo.stats()"`, 화면은 `demo.mjs --shot` |
 
-- `src/main.ts`(약 2,000줄)는 여러 역할이 같이 건드린다. PD가 순서를 정해 한 번에 한 역할만 고친다.
+- `src/main.ts`(약 2,000줄)는 여러 영역이 같이 걸리는 파일이다. 고친 뒤 영역마다 확인 방법을 모두 돌린다.
 - 되돌리기 어려운 일(스토어 제출·검토 전송·AdMob/스토어 콘솔 저장·배포)은 어느 역할도 직접 하지 않고 사용자 확인을 받는다.
 - 개발 서버의 `__demo` 훅은 `src/main.ts` 끝에 모여 있다(출시 빌드에도 들어 있지만 화면에서 부를 길은 없음).

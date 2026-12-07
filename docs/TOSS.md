@@ -14,7 +14,7 @@
 | 실기기 고친 것 | ✅ 일시정지 버튼이 토스 닫기 버튼과 겹침 → 토스판만 위 여백 +54px(`html.toss { --top }`, 94121ec). **다시 올려 확인 필요** |
 | 콘솔 「기본 정보」 | ⏳ 값은 TOSS_LISTING.md에 준비됨, 입력은 아직 |
 | 사업자·정산 정보 | ⏳ 안 함 |
-| 리워드 광고 그룹 | ⏳ 안 만듦 → 실제 ID 출시 빌드도 아직 |
+| 리워드 광고 그룹 | ✅ 2026-12-07 `망치섬_리워드광고`(리워드, 보상 1) 만듦, ID `ait.v2.live.5f504543e5864ead`(만든 직후 「구글 반영 중」, 반영 뒤 상세 화면 ID와 같은지 확인). 실제 ID 출시 빌드는 아직(5번) |
 | 게임 등급분류 증빙 | ⏳ Play 심사 승인 뒤(스토어 URL·등급분류 번호 필요) |
 | 검토 요청 | ⏳ 사용자가 직접 |
 
@@ -62,7 +62,7 @@ npm run build:toss          # → 저장소 루트 tumble-isle.ait (테스트 �
 
 | 칸 | 값 |
 |---|---|
-| 광고 그룹 이름 | `게임_리워드광고` |
+| 광고 그룹 이름 | `망치섬_리워드광고`(이름은 워크스페이스 전체에서 겹치면 안 됨. `게임_리워드광고`는 달빛 편의점이 씀) |
 | 광고 유형 | **리워드** |
 | 보상 이름 / 수량 | `보상` / `1` (보상은 게임이 직접 줌: 코인 2배·이어 하기·무료 캡슐·무기 체험·카드 다시 뽑기 전부 이 그룹 하나로) |
 | 미디에이션 | 자동(그대로) |
@@ -72,7 +72,7 @@ npm run build:toss          # → 저장소 루트 tumble-isle.ait (테스트 �
 
 ### 5. 실제 광고 출시 빌드
 ```bash
-echo 'VITE_TOSS_REWARDED=<광고 그룹 ID>' > .env.toss-release   # Play의 .env.release처럼 커밋해도 되는 값
+echo 'VITE_TOSS_REWARDED=ait.v2.live.5f504543e5864ead' > .env.toss-release   # Play의 .env.release처럼 커밋해도 되는 값
 npm run build:toss-release                                      # → tumble-isle.ait (실제 ID)
 grep -l "ait-ad-test-rewarded-id" dist/assets/*.js              # 아무것도 안 나와야 실제 ID만 들어간 것
 ```

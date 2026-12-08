@@ -31,6 +31,7 @@
 > 4. 이 문서와 TOSS_LISTING.md에 없는 값은 지어내지 말고 사람에게 묻습니다.
 > 5. 사람이 로그인해 둔 브라우저 탭을 닫거나 다른 주소로 옮기지 않습니다.
 > 6. 커밋은 한국어, 작성자 `GeunHwa Lee <26166444+aske0115@users.noreply.github.com>`, 강제 푸시 금지(AGENTS.md).
+> 7. **검토 요청에 올리는 번들은 반드시 실제 광고 ID 출시 빌드(`build:toss-release`)입니다.** 앱인토스는 번들이 바뀌면 검토 요청부터 다시 해야 해서, 테스트 ID 번들로 검토를 받으면 재검토를 한 번 더 하게 됩니다(망치섬 2026-12-08). 테스트 번들은 QR 확인용으로만 씁니다.
 
 ### 0. 준비
 ```bash
@@ -72,7 +73,9 @@ npm run build:toss          # → 저장소 루트 tumble-isle.ait (테스트 �
 만든 뒤 상세 화면의 **광고 그룹 ID**를 복사합니다. 구글 등록까지 최대 2시간.
 「인앱 광고」가 곧 토스 광고입니다(Toss Ads·AdMob 중 SDK가 고름). 따로 「토스애즈」를 신청할 필요 없음.
 
-### 5. 실제 광고 출시 빌드
+광고 그룹 화면 찾는 법: 콘솔 → 해당 앱 → 왼쪽 메뉴(좁은 창에서는 「메뉴 열기」) **「인앱 광고」** → 광고 그룹 목록. 주소 `https://apps-in-toss.toss.im/workspace/4107/mini-app/<appName>/placement-group/list`.
+
+### 5. 실제 광고 출시 빌드 (검토 요청 **전에** — 이 번들로 검토 요청)
 ```bash
 echo 'VITE_TOSS_REWARDED=ait.v2.live.5f504543e5864ead' > .env.toss-release   # Play의 .env.release처럼 커밋해도 되는 값
 npm run build:toss-release                                      # → tumble-isle.ait (실제 ID)

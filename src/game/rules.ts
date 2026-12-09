@@ -19,6 +19,11 @@ export const MAX_LEVEL = 5;
 // 모든 스테이지에 걸면(0.45) 2장 승률·스테이지 50이 떨어졌다(봇)
 export const spawnInterval = (t: number, cap = 1) => Math.max(0.12, Math.min(cap, 1.0 - t * PACE * 0.0075));
 export const spawnBatch = (t: number) => 1 + Math.floor((t * PACE) / 30);
+// 떼(ring)·뭉침(pack) 성질은 적을 모아 한꺼번에 내보낸다. 적게 나오는 초반·앞 장에선 12마리·8배를 모으느라
+// 첫 적이 18초 뒤에야 나오고 사이가 11초씩 비어 버그처럼 보였다 → 약 CLUMP_EVERY초 동안 들어올 수만큼(최소 2) 모은다.
+// 많이 나오는 뒤 장은 그대로 최대값(총 수는 같음, 결정 095)
+export const CLUMP_EVERY = 4;
+export const clumpSize = (max: number, perSec: number) => Math.max(2, Math.min(max, Math.round(perSec * CLUMP_EVERY)));
 export const bigChance = (t: number) => Math.min(0.3, Math.max(0, (t * PACE - 20) / 260));
 export const enemyHp = (t: number, big: boolean) => (big ? 32 + t * PACE * 0.5 : 8 + t * PACE * 0.12);
 export const enemySpeed = (t: number, big: boolean) => (big ? 1.3 : 1.8 + t * PACE * 0.007);

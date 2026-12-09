@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { bossKnock, dayNumber, dailyStage, seeded, WEATHER_AT, WEATHER_SECONDS, WEATHER_PUSH, BOSS_AT, BOSS_WARN, pickKind, ATTACKS, xpNeed, BONUS_AT, BONUS_SECONDS, DROPS, DROP_FALL, FIRST_DROP, STAGES, pickDrop, dashSpeed, hammerArc, hammerCooldown, logInterval, pumpkinInterval, FALL_CHARGE, ISLAND_R, KILL_CHARGE, MAX_LEVEL, RUN_SECONDS, UPGRADES, crumbleWarning, fallXp, islandRadius, killXp, pickUpgrades, spawnBatch, spawnInterval, startLevels, sweepCost, SUBS, WEAPON_STATS, WEAPON_MAX_ARC, weaponArc, weaponCooldown, weaponRadius, hammerRadius, weaponCycle, weaponWind, masteryMods, masteryLevel, masteryGain, MASTERY_MAX } from './rules';
+import { bossKnock, dayNumber, dailyStage, seeded, WEATHER_AT, WEATHER_SECONDS, WEATHER_PUSH, BOSS_AT, BOSS_WARN, pickKind, ATTACKS, xpNeed, BONUS_AT, BONUS_SECONDS, DROPS, DROP_FALL, FIRST_DROP, STAGES, pickDrop, dashSpeed, hammerArc, hammerCooldown, logInterval, pumpkinInterval, FALL_CHARGE, ISLAND_R, KILL_CHARGE, MAX_LEVEL, RUN_SECONDS, UPGRADES, crumbleWarning, fallXp, islandRadius, killXp, pickUpgrades, spawnBatch, spawnInterval, startLevels, sweepCost, SUBS, WEAPON_STATS, WEAPON_MAX_ARC, weaponArc, weaponCooldown, weaponRadius, hammerRadius, weaponCycle, weaponWind, masteryMods, masteryLevel, masteryGain, MASTERY_MAX, clumpSize, CLUMP_EVERY } from './rules';
 import { WEAPONS, type WeaponId } from './meta';
 
 test('시간이 갈수록 적이 더 자주·더 많이 나오고, 간격은 0이 되지 않는다', () => {
@@ -202,4 +202,11 @@ test('숙련: 단계 경계(30·n²), 10단계 상한, 줄은 A→B→C 순서, 
 test('처음 간격 상한(결정 091): cap이 있으면 처음엔 그 이하, 상한이 풀린 뒤(약 73초~)엔 cap 없는 값과 같다', () => {
   for (let t = 0; t < 73; t++) expect(spawnInterval(t, 0.45)).toBeLessThanOrEqual(0.45);
   for (let t = 74; t <= RUN_SECONDS; t++) expect(spawnInterval(t, 0.45)).toBe(spawnInterval(t));
+});
+
+test('덩어리 크기(결정 095): 적게 나오면 약 4초 치만 모아(최소 2) 첫 적이 늦지 않게, 많이 나오면 최대값', () => {
+  expect(clumpSize(12, 0.3)).toBe(2); // 앞 장 떼 섬: 12마리를 모으느라 18초 비던 곳
+  expect(clumpSize(12, 1)).toBe(CLUMP_EVERY);
+  expect(clumpSize(12, 10)).toBe(12); // 뒤 장은 예전 그대로
+  expect(clumpSize(8, 10)).toBe(8);
 });

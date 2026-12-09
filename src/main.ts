@@ -504,7 +504,7 @@ const newGame = (w = runWeapon()) => ({
   isl: stage().r, chain: 0, chainT: 0, // 이어서 떨어뜨린 수와 남은 시간
   // 주무기(결정 083·086): wPhase 준비/후딜 단계와 남은 시간 wT, 겨눈 방향 wYaw, 숙련 값 wMods. swing*는 마지막 타의 모양(그리기용)
   weapon: w, wMods: R.masteryMods(w, R.masteryLevel(meta.mastery[w])), wSwings: 0, queue: [] as Strike[], gusts: [] as { x: number; z: number; t: number }[],
-  wPhase: 'idle' as 'idle' | 'windup' | 'recovery', wT: 0, wYaw: 0, hurts: 0, hurtsInWind: 0, ringAcc: 0, laneA: rnd(0, Math.PI), // laneA: 행렬 성질의 두 방향
+  wPhase: 'idle' as 'idle' | 'windup' | 'recovery', wT: 0, wYaw: 0, hurts: 0, hurtsInWind: 0, ringAcc: 2, laneA: rnd(0, Math.PI), // ringAcc 2: 떼 섬도 첫 생성(0.6초)에 바로 2마리, laneA: 행렬 성질의 두 방향
   swingKind: 'main' as Strike['kind'], swingShape: R.WEAPON_STATS[w].shape, swingArc: R.weaponArc(w, 1), swingRad: R.weaponRadius(w, 1) * MT.hammerMul(meta),
   fallBy: { main: 0, log: 0, pumpkin: 0, sweep: 0, other: 0 } as Record<Src, number>,
   airToastT: -9, homerT: -9, // 「공중 콤보!」·「홈런!」 글자는 1.5초에 한 번
@@ -1372,8 +1372,9 @@ function update(dt: number) {
   // 적이 올라온다
   g.spawnCd -= dt;
   if (!bonus && g.spawnCd <= 0) {
-    const ring = tfx().ring, pk = tfx().pack; // 덩어리 성질: 한 번에 pk배, 간격도 pk배(총 수는 같음)
-    g.spawnCd = (R.spawnInterval(g.t, curDef.gap) / stage().spawn / R.calmSpawn(g.calm)) * pk;
+    const iv = R.spawnInterval(g.t, curDef.gap), per = (R.spawnBatch(g.t) * stage().spawn) / iv; // 초당 들어올 적 수
+    const ring = tfx().ring && R.clumpSize(tfx().ring, per), pk = tfx().pack > 1 ? R.clumpSize(tfx().pack, per) : 1; // 덩어리 성질: 한 번에 pk배, 간격도 pk배(총 수는 같음)
+    g.spawnCd = (iv / stage().spawn / R.calmSpawn(g.calm)) * pk;
     if (ring) { // 떼 성질: 같은 수를 ring마리씩 모아 주인공 둘레에 한꺼번에 솟아오르게
       g.ringAcc += R.spawnBatch(g.t) * stage().spawn;
       if (g.ringAcc >= ring) { g.ringAcc -= ring; spawnRing(ring); }

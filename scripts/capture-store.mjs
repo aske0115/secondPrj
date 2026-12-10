@@ -4,6 +4,7 @@
 //   인자 없음 = 찍기 + 합성(한·영 모두). compose = 찍지 않고 raw로 합성만(문구만 바꿀 때)
 //   장면 이름을 주면 그 장면만 다시 찍는다(예: raw 1-strike)
 // 결과: store/raw/{kr,en}/*.png(405×720 화면 3배 = 1215×2160), store/play/{kr,en}/*.png(1080×1920),
+//       store/appstore/{kr,en}/iphone/*.png(1206×2622)·ipad/*.png(2064×2752) (TARGETS),
 //       store/play/{kr,en}/feature-graphic-1024x500-{kr,en}.png (파일 이름 끝에 언어: 콘솔이 같은 이름을 같은 파일로 여겨 덮어씀), store/play/icon-512.png
 // 브라우저는 이 맥의 Google Chrome을 쓴다(scripts/demo.mjs와 같음).
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -244,24 +245,34 @@ async function render(html, w, h, dpr, file, type = 'png') {
   console.log('만듦:', path.relative(ROOT, file));
 }
 
+// 출력 대상. 크기는 CSS px × dpr. 모든 길이는 f배(Play = 1 그대로). 휴대폰 화면(9:16)은 늘리지 않고 카드 안에 원래 비율로 넣고, 남는 곳은 배경으로 채운다
+const TARGETS = [
+  { dir: (l) => `store/play/${l}`, W: 360, H: 640, dpr: 3, f: 1, top: 22, card: 282, gridW: 322, cellH: 245, dailyW: 322 }, // 1080×1920
+  { dir: (l) => `store/appstore/${l}/iphone`, W: 402, H: 874, dpr: 3, f: 1.1, top: 80, card: 380, gridW: 380, cellH: 330, dailyW: 380 }, // 1206×2622
+  { dir: (l) => `store/appstore/${l}/ipad`, W: 1032, H: 1376, dpr: 2, f: 2, top: 70, card: 600, gridW: 860, cellH: 500, dailyW: 780 }, // 2064×2752
+];
+
 async function compose(lang) {
   const raw = (n) => dataUrl(path.join(ROOT, 'store/raw', lang, `${n}.png`));
   const out = path.join(ROOT, 'store/play', lang);
-  mkdirSync(out, { recursive: true });
-  const clouds = `<div class="cloud" style="left:-30px;top:96px;width:120px;height:40px"></div><div class="cloud" style="right:-20px;top:30px;width:110px;height:36px"></div>`;
+  for (const { dir, W, H, dpr, f, top, card, gridW, cellH, dailyW } of TARGETS) {
+  const outDir = path.join(ROOT, dir(lang));
+  mkdirSync(outDir, { recursive: true });
+  const clouds = `<style>.card{border-width:${5 * f}px}</style><div class="cloud" style="left:${-30 * f}px;top:${96 * f}px;width:${120 * f}px;height:${40 * f}px"></div><div class="cloud" style="right:${-20 * f}px;top:${30 * f}px;width:${110 * f}px;height:${36 * f}px"></div>`;
   for (const [name, title, sub] of SLIDES[lang]) {
     // 휴대폰 1080×1920 = 360×640 × 3. 카드는 405×720 화면을 비율 그대로 줄인 것
-    const grid = (cells) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:322px">${cells.join('')}</div>`;
+    const grid = (cells, w = gridW) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:${10 * f}px;width:${w}px">${cells.join('')}</div>`;
     const body = name === '8-daily' // 베스트 컷 카드 4장(결정 094: 판마다 앵글·자세·표정이 다름). 원본은 8-card-0~3(촬영: 개발 서버에서 판을 돌려 __demo.card())
-      ? `<div style="margin-top:26px">${grid([0, 1, 2, 3].map((k) => `<div class="card" style="aspect-ratio:4/5;border-radius:20px;transform:rotate(${[-2, 1.5, 1, -1.5][k]}deg)"><img src="${raw(`8-card-${k}`)}"></div>`))}</div>`
+      ? `<div style="margin-top:${26 * f}px">${grid([0, 1, 2, 3].map((k) => `<div class="card" style="aspect-ratio:4/5;border-radius:${20 * f}px;transform:rotate(${[-2, 1.5, 1, -1.5][k]}deg)"><img src="${raw(`8-card-${k}`)}"></div>`), dailyW)}</div>`
       : name === '6-isles'
-      ? grid(['pirate', 'snow', 'sweets', 'moon'].map((k) => `<div class="card" style="height:245px;border-radius:20px"><img src="${raw(`6-isle-${k}`)}" style="object-position:50% 45%"></div>`))
+      ? grid(['pirate', 'snow', 'sweets', 'moon'].map((k) => `<div class="card" style="height:${cellH}px;border-radius:${20 * f}px"><img src="${raw(`6-isle-${k}`)}" style="object-position:50% 45%"></div>`))
       : name === '4-weapons' // 무기가 잘 보이게 주인공 둘레를 크게 잘라 보여 주고 아래에 이름
-        ? grid(WEAPON_CELLS.map(([id, ko, en]) => `<div class="card" style="position:relative;height:245px;border-radius:20px"><img src="${raw(`4-w-${id}`)}" style="transform:scale(1.9);transform-origin:50% 54%">` +
-          `<b style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:99px;background:#fffaf0;color:#1d4c64;font-size:13px;font-weight:900;box-shadow:0 2px 0 #e8dcc4">${lang === 'kr' ? ko : en}</b></div>`))
-        : `<div class="card" style="width:282px;height:501px"><img src="${raw(name)}"></div>`;
-    await render(`${clouds}<div style="height:22px"></div><h1 data-fit style="font-size:36px;width:340px;white-space:nowrap;padding:0 4px 12px">${title}</h1>
-      <p data-fit style="font-size:16px;width:330px;white-space:nowrap;margin:-2px 0 16px">${sub}</p>${body}`, 360, 640, 3, path.join(out, `${name}-${lang}.png`));
+        ? grid(WEAPON_CELLS.map(([id, ko, en]) => `<div class="card" style="position:relative;height:${cellH}px;border-radius:${20 * f}px"><img src="${raw(`4-w-${id}`)}" style="transform:scale(1.9);transform-origin:50% 54%">` +
+          `<b style="position:absolute;left:50%;bottom:${8 * f}px;transform:translateX(-50%);white-space:nowrap;padding:${3 * f}px ${10 * f}px;border-radius:99px;background:#fffaf0;color:#1d4c64;font-size:${13 * f}px;font-weight:900;box-shadow:0 2px 0 #e8dcc4">${lang === 'kr' ? ko : en}</b></div>`))
+        : `<div class="card" style="width:${card}px;height:${Math.round(card * 16 / 9)}px;border-radius:${26 * f}px"><img src="${raw(name)}"></div>`;
+    await render(`${clouds}<div style="height:${top}px"></div><h1 data-fit style="font-size:${36 * f}px;width:${W - 20}px;white-space:nowrap;padding:0 4px ${12 * f}px">${title}</h1>
+      <p data-fit style="font-size:${16 * f}px;width:${W - 30}px;white-space:nowrap;margin:${-2 * f}px 0 ${16 * f}px">${sub}</p>${body}`, W, H, dpr, path.join(outDir, `${name}-${lang}.png`));
+  }
   }
   // 그래픽 이미지 1024×500: 배경은 섬 장면, 글씨는 가운데 안전 영역(가운데 약 700×300)에 크게
   const bg = raw('banner');

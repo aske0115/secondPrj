@@ -1,4 +1,4 @@
-# 스토어 이미지 (Google Play)
+# 스토어 이미지 (Google Play · App Store)
 
 `kr` = 한국어 등록정보, `en` = 영어(기본 언어). 파일 번호 순서가 스토어에 올리는 순서입니다(1-strike가 맨 앞). 파일 이름 끝에 언어(`-kr`·`-en`)를 붙입니다 — 이름이 같으면 Play 콘솔이 같은 파일로 여겨 다른 언어 쪽 이미지가 덮어써집니다.
 
@@ -11,6 +11,17 @@ store/
   raw/             ↓ 위 이미지를 만드는 「원본 게임 캡처」(스토어에 직접 올리지 않음)
     kr/ en/        405×720 화면을 3배로(1215×2160). 4-w-*는 무기 4칸 묶음용(대형 해머·쌍검·방망이·부채), 6-isle-*는 섬 4칸 묶음용, banner는 그래픽 이미지 배경(1024×500의 2배, 글씨 없는 촬영 모드, 대형 해머 쿵)
 ```
+
+## App Store (`store/appstore/`)
+```
+store/appstore/
+  kr/ en/
+    iphone/        iPhone 6.3" 1206×2622 8장(Play와 같은 장면·문구·순서)
+    ipad/          iPad 13" 2064×2752 8장(같은 구성)
+```
+- 휴대폰 화면(9:16 원본)은 늘리지 않고 원래 비율 그대로 카드 안에 넣고, 남는 곳은 하늘 배경으로 채웁니다(iPad는 가운데에 휴대폰 화면 카드). 태블릿 크기로 따로 찍은 장면은 아직 없습니다.
+- 크기·배치는 `scripts/capture-store.mjs`의 `TARGETS`에서 고칩니다. `compose` 한 번에 Play·App Store가 함께 만들어집니다.
+- 확인: `sips -g pixelWidth -g pixelHeight -g hasAlpha store/appstore/*/*/*.png`
 
 모든 PNG는 24bit(알파 없음)입니다. 확인: `sips -g pixelWidth -g pixelHeight -g hasAlpha store/play/*/*.png store/play/icon-512.png`
 
